@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>入力画面</title>
+<style>
+html,body{margin:0;height:100%;background:#fff;color:#1b1c1f;font:18px/1.6 sans-serif}
+iframe{position:fixed;inset:0;width:100%;height:100%;border:0}
+#m{position:fixed;left:0;right:0;top:40%;text-align:center;padding:0 20px}
+#d{position:fixed;left:12px;right:12px;bottom:12px;display:none;background:#1b1c1f;color:#fff;text-align:center;padding:16px;border-radius:12px;text-decoration:none;font-weight:700}
+</style></head><body>
+<div id="m">開いています。少しお待ちください。</div>
+<a id="d">開かない時は、ここを押してください</a>
+<script>
+// 入れ物だけのページ。入力も記録もしない。行き先は # の後ろ（この置き場の記録には残らない）で受け取り、会社の画面の時だけ開く
+const OK='7a785e93aabfef68e0e14ec542352a3c78b45e5b596e66f47fa001dd1731c501';
+(async()=>{
+  const m=document.getElementById('m'),d=document.getElementById('d');
+  const x=location.hash.match(/^#([A-Za-z0-9_-]{40,120})\/zf\/([0-9a-f]{64})$/);
+  const h=x?[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(x[1])))].map(b=>b.toString(16).padStart(2,'0')).join(''):'';
+  if(h!==OK){m.textContent='ボットのボタンを、もう一度押して開き直してください。';return}
+  const u='https://script.google.com/macros/s/'+x[1]+'/exec?g=zf&u='+x[2];
+  d.href=u;
+  const t=setTimeout(()=>{d.style.display='block'},12000);
+  addEventListener('message',e=>{if(e.data==='zf-ok'&&/^https:\/\/([a-z0-9-]+\.)*(googleusercontent|google)\.com$/.test(e.origin)){clearTimeout(t);d.style.display='none';m.textContent=''}});
+  const f=document.createElement('iframe');f.src=u+'&w=1';f.title='入力画面';document.body.insertBefore(f,d);
+})();
+addEventListener('hashchange',()=>location.reload());
+</script></body></html>
