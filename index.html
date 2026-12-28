@@ -16,13 +16,13 @@ iframe{position:fixed;inset:0;width:100%;height:100%;border:0}
 const OK='7a785e93aabfef68e0e14ec542352a3c78b45e5b596e66f47fa001dd1731c501';
 (async()=>{
   const m=document.getElementById('m'),d=document.getElementById('d');
-  const x=location.hash.match(/^#([A-Za-z0-9_-]{40,120})\/zf\/([0-9a-f]{64})$/);
+  const x=location.hash.match(/^#([A-Za-z0-9_-]{40,120})\/(zf|yf)\/([0-9a-f]{64})$/);
   const h=x?[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(x[1])))].map(b=>b.toString(16).padStart(2,'0')).join(''):'';
   if(h!==OK){m.textContent='ボットのボタンを、もう一度押して開き直してください。';return}
-  const u='https://script.google.com/macros/s/'+x[1]+'/exec?g=zf&u='+x[2];
+  const u='https://script.google.com/macros/s/'+x[1]+'/exec?g='+x[2]+'&u='+x[3];
   d.href=u;
   const t=setTimeout(()=>{d.style.display='block'},12000);
-  addEventListener('message',e=>{if(e.data==='zf-ok'&&/^https:\/\/([a-z0-9-]+\.)*(googleusercontent|google)\.com$/.test(e.origin)){clearTimeout(t);d.style.display='none';m.textContent=''}});
+  addEventListener('message',e=>{if(e.data===x[2]+'-ok'&&/^https:\/\/([a-z0-9-]+\.)*(googleusercontent|google)\.com$/.test(e.origin)){clearTimeout(t);d.style.display='none';m.textContent=''}});
   const f=document.createElement('iframe');f.src=u+'&w=1';f.title='入力画面';document.body.insertBefore(f,d);
 })();
 addEventListener('hashchange',()=>location.reload());
